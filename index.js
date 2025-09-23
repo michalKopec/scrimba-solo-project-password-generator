@@ -4,13 +4,38 @@ const characters = ["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O"
 let password1El = document.getElementById("pass1"); 
 let password2El = document.getElementById("pass2"); 
 let button = document.getElementById("button-gen"); 
-let passLength = 10; 
 
+/*setting passlength to default slider value*/
+let passLength = document.getElementById("slider").defaultValue; 
 
-function generateRandom(passwordField) {
-    for (let i = 0; i < passLength; i++) {
+let symbolsCheckbox = document.getElementById("symbols"); 
+let numbersCheckbox = document.getElementById("numbers");
+
+//reading value from HTML attribute
+let symbolsChecked = symbolsCheckbox.defaultChecked; 
+let numbersChecked = numbersCheckbox.defaultChecked;
+
+function generateRandom(passwordField,symAllowed,numAllowed) {
+
+  nextChar:  for (let i = 0; i < passLength; i++) {
         let index = randomIndex();
-        passwordField.textContent += characters[index]; 
+        let char = characters[index];
+
+       // Skip if symbols not allowed and this is a symbol
+        if (!symAllowed && isSymbol(char)) {
+            i--; // Don't count this iteration
+            continue nextChar; 
+        }
+        
+        // Skip if numbers not allowed and this is a number
+        if (!numAllowed && isNumber(char)) {
+            i--; // Don't count this iteration
+            continue nextChar; 
+        }
+        
+        // If we get here, the character is allowed
+        passwordField.textContent += char;
+        
     }
 }
 
@@ -19,7 +44,6 @@ function randomIndex() {
     return index;
 }
 
-
 function cleanPasswordFields() {
     password1El.textContent = "";
     password2El.textContent = "";
@@ -27,10 +51,44 @@ function cleanPasswordFields() {
 
 button.addEventListener('click', function() {
     cleanPasswordFields();
-    generateRandom(password1El);
-    generateRandom(password2El);  
+    generateRandom(password1El,symbolsChecked,numbersChecked);
+    generateRandom(password2El,symbolsChecked,numbersChecked);  
 });
 
-// ability to set password length
-// add copy on click
-// toggle numbers and symbols on and off 
+// Add event listeners for checkboxes
+numbersCheckbox.addEventListener('change', function() {
+    numbersChecked = this.checked;
+});
+
+symbolsCheckbox.addEventListener('change', function() {
+    symbolsChecked = this.checked;
+});
+
+//realtime slider value updates 
+function updateSliderValue(value) { 
+            document.getElementById('value-display').textContent = value;
+            passLength=value; 
+}
+
+
+//Letters have distinct uppercase and lowercase forms (e.g., 'a' vs 'A'). So when converted, char.toLowerCase() and char.toUpperCase() will be different.
+// For non-letter characters (digits, punctuation, whitespace, symbols), uppercase and lowercase forms are the same, so the function returns false.
+
+function isLetter(char) {
+    return char.toLowerCase() !== char.toUpperCase();
+}
+
+function isNumber(char) {
+  return char >= '0' && char <= '9';
+}
+
+//returns true is char is NOT a letter or a number so must be a symbol 
+function isSymbol(char) {
+    if ((!isLetter(char)) && (!isNumber(char))) {
+        return true; 
+    }
+    return false; 
+}
+
+
+
